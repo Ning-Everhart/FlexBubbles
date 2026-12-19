@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FlexBubbles · 所选气泡离线预览</title>
+<link rel="stylesheet" href="skin/bubble.css"><style>body{margin:30px auto;padding:0 18px;max-width:38em;background:#faf6f4;color:#584a53;font:16px system-ui}section{display:grid;gap:42px;padding:40px 0;justify-items:start}label{display:block;margin:12px 0}input,select{font:inherit}#out{justify-self:end}</style>
+<h1>所选气泡 · 离线预览与微调</h1>
+<section><div id="incoming">晚安呀</div><div id="out">这是一条长一些的消息，看看挂件跟着气泡停在哪里，长短句都不会拉伸变形。</div></section>
+<label>铭牌 <input id="label" maxlength="8"></label>
+<label>边框 <select id="line"><option value="none">无边框</option><option value="solid">实线</option><option value="dashed">虚线</option><option value="breathing">呼吸留白</option><option value="dotted">珍珠圆点</option><option value="ink-broken">断墨手稿</option></select> <input type="color" id="color" aria-label="边框色"></label>
+<label>挂件 <select id="slot"><option value="topLeft">左上</option><option value="topRight">右上</option><option value="bottomLeft">左下</option><option value="bottomRight">右下</option></select> 横移 <input type="number" id="dx" min="-24" max="24" value="0"> 纵移 <input type="number" id="dy" min="-24" max="24" value="0"></label>
+<script src="skin/label-glyphs.js"></script><script src="skin/renderer.js"></script><script src="skin/default.js"></script><script>
+const r=FlexBubbles.normalizeRecipe(flexBubbleRecipe),get=id=>document.getElementById(id);
+function paint(){FlexBubbles.mountBubble(get('incoming'),r);FlexBubbles.mountBubble(get('out'),r,{isSender:true,mirrorForSender:true});}
+function readPos(){const o=r.charms.offsets[get('slot').value];get('dx').value=o.x;get('dy').value=o.y;}
+get('label').value=r.charms.customText||'';get('line').value=r.border.enabled?r.border.continuity:'none';get('color').value=r.border.color;
+get('slot').onchange=readPos;
+for(const id of ['label','line','color','dx','dy'])get(id).oninput=()=>{
+r.charms.customText=get('label').value;r.border.enabled=get('line').value!=='none';if(r.border.enabled)r.border.continuity=get('line').value;
+r.border.color=get('color').value;r.charms.offsets[get('slot').value]={x:+get('dx').value,y:+get('dy').value};paint();};readPos();paint();
+</script></html>

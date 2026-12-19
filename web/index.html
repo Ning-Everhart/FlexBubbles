@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlexBubbles · 跨平台高自由度聊天气泡工坊 (iOS / Android / Web)</title>
+  <link rel="stylesheet" href="./flex-bubbles.css?v=15" />
+  <style>
+    :root {
+      --bg: #F7F4F0;
+      --panel: #FFFFFF;
+      --border: #E8E1DA;
+      --text: #3A3335;
+      --muted: #8A7E82;
+      --accent: #C77D92;
+      --accent-soft: #FDF1F5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 20px 28px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+    }
+    .brand p {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .badge-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #9D566B;
+      border: 1px solid #F1D3DC;
+      font-weight: 500;
+    }
+
+    /* Preset Shelf */
+    .preset-bar {
+      padding: 12px 28px;
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      background: #FAF8F5;
+      border-bottom: 1px solid var(--border);
+    }
+    .preset-chip {
+      border: 1px solid var(--border);
+      background: #FFF;
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .preset-chip:hover {
+      border-color: var(--accent);
+    }
+    .preset-chip.active {
+      background: var(--accent);
+      color: #FFF;
+      border-color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+      display: grid;
+      grid-template-columns: minmax(340px, 460px) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .workspace > * {
+      min-width: 0;
+    }
+    @media (max-width: 920px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .offset-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: #FFF;
+      border: 1px solid #EAE2DC;
+      border-radius: 8px;
+      padding: 4px 7px;
+    }
+    .offset-title {
+      font-weight: 600;
+      color: var(--text);
+      min-width: 26px;
+    }
+    .offset-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .offset-row input[type="number"] {
+      width: 44px;
+      padding: 2px 4px;
+      font-size: 11.5px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      min-width: 0;
+      box-shadow: 0 6px 24px rgba(60, 42, 48, 0.04);
+    }
+    .section-group {
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px dashed #ECE5DF;
+    }
+    .section-group:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 650;
+      margin: 0 0 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .control-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+    }
+    .control-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .control-item.full {
+      grid-column: 1 / -1;
+    }
+    label {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    select, input[type="text"], textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 13px;
+      background: #FCFBF9;
+      color: var(--text);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .swatch-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 5px;
+    }
+    .swatch-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(0,0,0,0.14);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .swatch-dot:hover {
+      transform: scale(1.18);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+    }
+    .mode-pill-group {
+      display: inline-flex;
+      background: #F4EFEA;
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .mode-pill {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .mode-pill.active {
+      background: #FFF;
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    /* iPhone-style Custom Color Well & Floating Spectrum/Slider Picker */
+    .ios-color-well {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 32px;
+      padding: 4px 10px 4px 5px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #FFF;
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+      user-select: none;
+    }
+    .ios-color-well:hover {
+      border-color: var(--accent);
+      box-shadow: 0 2px 8px rgba(199, 125, 146, 0.14);
+    }
+    .ios-color-well.active-well {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(199, 125, 146, 0.20);
+      background: #FFFBFD;
+    }
+    .ios-well-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(0, 0, 0, 0.14);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.55);
+      flex-shrink: 0;
+    }
+    .ios-well-title {
+      font-weight: 550;
+      color: var(--text);
+    }
+    .ios-well-hex {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .ios-picker-popover {
+      position: fixed;
+      z-index: 9999;
+      width: 334px;
+      max-height: calc(100vh - 20px);
+      overflow-y: auto;
+      padding: 14px 16px 15px;
+      border-radius: 22px;
+      background: #FFFDFB;
+      backdrop-filter: blur(22px) saturate(1.4);
+      -webkit-backdrop-filter: blur(22px) saturate(1.4);
+      border: 1px solid rgba(226, 214, 206, 0.92);
+      box-shadow: 0 20px 52px rgba(42, 28, 34, 0.20), 0 3px 12px rgba(42, 28, 34, 0.08);
+      display: none;
+      user-select: none;
+      animation: iosPopIn 0.16s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    .ios-picker-popover.open {
+      display: block;
+    }
+    @keyframes iosPopIn {
+      from { opacity: 0; transform: scale(0.95) translateY(4px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .ios-picker-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 11px;
+    }
+    .ios-picker-title {
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ios-picker-close {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: #EFEAE5;
+      color: #6B5F63;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ios-picker-close:hover {
+      background: #E4DCD5;
+      color: #2E2528;
+    }
+
+    .ios-pad-wrap {
+      position: relative;
+      width: 100%;
+      height: 168px;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.10);
+      cursor: crosshair;
+      touch-action: none;
+      margin-bottom: 13px;
+    }
+    .ios-pad-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .ios-pad-thumb {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 7px rgba(0, 0, 0, 0.34), inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      transition: transform 0.08s ease;
+    }
+    .ios-pad-wrap.dragging .ios-pad-thumb {
+      transform: translate(-50%, -50%) scale(1.18);
+    }
+
+    .ios-slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 13px;
+    }
+    .ios-slider-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ios-slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .ios-track {
+      position: relative;
+      height: 16px;
+      border-radius: 999px;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+      cursor: pointer;
+      touch-action: none;
+    }
+    .ios-track-thumb {
+      position: absolute;
+      top: 50%;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .ios-picker-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid #EFE9E3;
+    }
+    .ios-compare-pill {
+      display: flex;
+      width: 58px;
+      height: 28px;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      flex-shrink: 0;
+    }
+    .ios-compare-old, .ios-compare-new {
+      flex: 1;
+      height: 100%;
+    }
+    .ios-compare-old {
+      cursor: pointer;
+    }
+    .ios-hex-box {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex: 1;
+    }
+    .ios-hex-box span {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ios-hex-input {
+      width: 92px !important;
+      padding: 4px 8px !important;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px !important;
+      text-transform: uppercase;
+      border-radius: 8px !important;
+    }
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 4px;
+    }
+    .toggle-row label {
+      color: var(--text);
+      font-size: 12.5px;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    /* Live Phone Simulator */
+    .preview-pane {
+      position: sticky;
+      top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: #FFF;
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.primary {
+      background: var(--accent);
+      color: #FFF;
+      border-color: var(--accent);
+    }
+    .btn.active-toggle {
+      background: #3A3335;
+      color: #FFF;
+      border-color: #3A3335;
+    }
+
+    .phone-stage {
+      border-radius: 26px;
+      padding: 22px 18px;
+      border: 1px solid var(--border);
+      transition: background 0.25s ease, color 0.25s ease;
+      min-height: 490px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .phone-stage.bg-cream { background: #FAF7F2; }
+    .phone-stage.bg-blush { background: #FDF3F6; }
+    .phone-stage.bg-night { background: #0B1019; border-color: #20293A; }
+
+    .chat-stream {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .msg-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .msg-row.sender {
+      justify-content: flex-end;
+    }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #EADCE1;
+      color: #7D5C67;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-bottom: 12px;
+    }
+    .phone-stage.bg-night .avatar {
+      background: #1D2638;
+      color: #D2C7B8;
+    }
+
+    .composer-bar {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(140, 130, 135, 0.16);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Code Export Tabs */
+    .export-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    pre.code-box {
+      margin: 0;
+      padding: 13px 14px;
+      background: #1B1D24;
+      color: #E6EDF3;
+      border-radius: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-x: auto;
+      max-height: 240px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>FlexBubbles · 灵动气泡工坊</h1>
+      <p>参数化矢量轮廓 + 智能遮挡挂件槽 · 增删任意角标边框永远完整、长短文本 0 拉伸变形</p>
+    </div>
+    <div class="badge-row">
+      <span class="badge">iOS SwiftUI SPM</span>
+      <span class="badge">Android Jetpack Compose</span>
+      <span class="badge">Web / H5 零依赖</span>
+      <span class="badge">MIT Open Source</span>
+    </div>
+  </header>
+
+  <div class="preset-bar" id="presetBar"></div>
+
+  <main class="workspace">
+    <!-- Left DIY Inspector -->
+    <section class="card">
+      <div class="section-group">
+        <h2 class="section-title">1. 本体框型与轮廓 (Silhouette)</h2>
+        <div class="control-grid">
+          <div class="control-item">
+            <label>本体框型</label>
+            <select id="ctrlShape">
+              <option value="cat">小猫咪本体框 (双耳+腮帮)</option>
+              <option value="bear">圆耳小熊框 (圆耳本体)</option>
+              <option value="bunny">软萌兔耳框 (长耳本体)</option>
+              <option value="fox">软萌小狐狸框 (蓬蓬狐耳)</option>
+              <option value="koala">大圆耳考拉框 (圆滚滚绒耳)</option>
+              <option value="piggy">嘟嘟小猪框 (微折小猪耳)</option>
+              <option value="lion">蓬蓬小狮子框 (圆耳+顶部小鬃毛)</option>
+              <option value="scallop">法式曲奇蕾丝框 (波浪饼干边)</option>
+              <option value="stamp">复古邮票齿边框 (手账明信片)</option>
+              <option value="chick">呆萌翘毛团子框 (头顶小呆毛)</option>
+              <option value="devil-cute">甜酷软萌小角框 (圆润小恶魔角)</option>
+              <option value="crown">迷你奶糕皇冠框 (顶中三峰小皇冠)</option>
+              <option value="ribbon">蝴蝶结礼盒框 (顶中蓬蓬丝带结)</option>
+              <option value="cat-paw">软萌猫爪垫框 (三颗顶边小肉球)</option>
+              <option value="loaf-cat">🐾 趴趴长条小猫框 (左探头右翘尾 · 身子做气泡)</option>
+              <option value="loaf-corgi">🐾 趴趴长条小狗框 (左大耳右桃心小屁屁)</option>
+              <option value="cloud">绵绵云朵框 (自适应圆弧朵)</option>
+              <option value="rounded">自由圆角框 (经典百搭)</option>
+              <option value="ticket">内凹手账票根框 (复古内弧角)</option>
+              <option value="manuscript">星图手稿切角框 (Moonlit)</option>
+            </select>
+          </div>
+          <div class="control-item">
+            <label>气泡小尾巴</label>
+            <select id="ctrlTail">
+              <option value="none">无尾巴</option>
+              <option value="soft">柔和聊天小尾巴 (收发自动镜像)</option>
+            </select>
+          </div>
+          <div class="control-item">
+            <label>圆角弧度 <span id="valRadius">16</span>pt</label>
+            <input type="range" id="ctrlRadius" min="3" max="28" step="1" value="16" />
+          </div>
+          <div class="control-item">
+            <label>四边曲率 (负内收 ↔ 0直 ↔ 正微弯) <span id="valCurv">0.08</span></label>
+            <input type="range" id="ctrlCurv" min="-0.15" max="0.24" step="0.01" value="0.08" />
+          </div>
+          <div class="control-item">
+            <label>耳朵尺寸 (猫/熊/兔框) <span id="valEar">15</span>pt</label>
+            <input type="range" id="ctrlEar" min="9" max="21" step="1" value="15" />
+          </div>
+          <div class="control-item">
+            <label>内耳绒色</label>
+            <div class="color-row">
+              <input type="color" id="ctrlInnerEarColor" value="#FADCE4" data-well-short="内耳绒" data-well-title="内耳绒色" />
+              <label><input type="checkbox" id="ctrlInnerEar" checked /> 显示</label>
+            </div>
+          </div>
+          <div class="control-item full">
+            <div class="toggle-row">
+              <label><input type="checkbox" id="ctrlWhiskers" checked /> 显示两侧小猫胡须 (=)</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-group">
+        <h2 class="section-title">
+          <span>2. 边角小装饰自由混搭 (增删时底框自动补全/避让)</span>
+          <button class="btn" id="btnClearCharms" style="padding:3px 9px;font-size:11.5px;">一键清空挂件看裸框</button>
+        </h2>
+        <div class="control-grid">
+          <div class="control-item">
+            <label>左上角挂件 (Top-Left)</label>
+            <select id="charmTL"></select>
+            <select id="eyeTL" style="font-size:11.5px;padding:4px 7px;">
+              <option value="inherit">👀 眼睛：跟随下方全局</option>
+              <option value="wink-left">&gt; ● 左眼 Wink</option>
+              <option value="wink-right">● &lt; 右眼 Wink</option>
+              <option value="wink-both">&gt; &lt; 两只眼都 Wink</option>
+              <option value="dots">● ● 都不 Wink (双豆眼)</option>
+              <option value="blank">○ 无五官纯团</option>
+            </select>
+          </div>
+          <div class="control-item">
+            <label>右上角挂件 (Top-Right)</label>
+            <select id="charmTR"></select>
+            <select id="eyeTR" style="font-size:11.5px;padding:4px 7px;">
+              <option value="inherit">👀 眼睛：跟随下方全局</option>
+              <option value="wink-left">&gt; ● 左眼 Wink</option>
+              <option value="wink-right">● &lt; 右眼 Wink</option>
+              <option value="wink-both">&gt; &lt; 两只眼都 Wink</option>
+              <option value="dots">● ● 都不 Wink (双豆眼)</option>
+              <option value="blank">○ 无五官纯团</option>
+            </select>
+          </div>
+          <div class="control-item">
+            <label>左下角挂件 (Bottom-Left)</label>
+            <select id="charmBL"></select>
+            <select id="eyeBL" style="font-size:11.5px;padding:4px 7px;">
+              <option value="inherit">👀 眼睛：跟随下方全局</option>
+              <option value="wink-left">&gt; ● 左眼 Wink</option>
+              <option value="wink-right">● &lt; 右眼 Wink</option>
+              <option value="wink-both">&gt; &lt; 两只眼都 Wink</option>
+              <option value="dots">● ● 都不 Wink (双豆眼)</option>
+              <option value="blank">○ 无五官纯团</option>
+            </select>
+          </div>
+          <div class="control-item">
+            <label>右下角挂件 (Bottom-Right)</label>
+            <select id="charmBR"></select>
+            <select id="eyeBR" style="font-size:11.5px;padding:4px 7px;">
+              <option value="inherit">👀 眼睛：跟随下方全局</option>
+              <option value="wink-left">&gt; ● 左眼 Wink</option>
+              <option value="wink-right">● &lt; 右眼 Wink</option>
+              <option value="wink-both">&gt; &lt; 两只眼都 Wink</option>
+              <option value="dots">● ● 都不 Wink (双豆眼)</option>
+              <option value="blank">○ 无五官纯团</option>
+            </select>
+          </div>
+          <div class="control-item full" style="background:#FAF7F5;border:1px solid #EDE6E0;border-radius:11px;padding:8px 10px;">
+            <label style="margin-bottom:4px;color:var(--text);font-weight:600;">👀 动物团子眼睛 Wink 样式（全局一键切换 · 适用于麻薯动物团、趴趴猫狗及带豆豆眼的角色款；固定睡眼/纯装饰款保持原样）</label>
+            <select id="ctrlEyeStyle">
+              <option value="auto">默认自带表情</option>
+              <option value="wink-left">&gt; ● 左眼 Wink（左眨右圆豆）</option>
+              <option value="wink-right">● &lt; 右眼 Wink（左圆豆右眨）</option>
+              <option value="wink-both">&gt; &lt; 两只眼都有 Wink（甜甜眯眼笑）</option>
+              <option value="dots">● ● 都不 Wink（呆萌双圆豆豆眼）</option>
+              <option value="blank">○ 无五官极简纯团</option>
+            </select>
+          </div>
+          <div class="control-item full" style="background:#FAF7F5;border:1px solid #EDE6E0;border-radius:11px;padding:8px 10px;">
+            <label style="margin-bottom:4px;color:var(--text);font-weight:600;">✦ 自定义可爱小字符角标（任一角落选「可爱小字符」即可显示，中英通用固定圆体）</label>
+            <div class="color-row">
+              <input type="text" id="ctrlCustomText" value="甜甜~" maxlength="8" placeholder="输入中文或英文，如 乖~ / Hi" style="width:128px;font-weight:600;" />
+              <input type="color" id="ctrlCustomTextCol" value="#9E6448" data-well-short="字符色" data-well-title="可爱小字符颜色" />
+              <input type="color" id="ctrlCustomTextBgCol" value="#FFFDF9" data-well-short="贴纸底色" data-well-title="小字符描边 / 铭牌底色" />
+            </div>
+          </div>
+          <div class="control-item full">
+            <label>外围轻点缀 (Scatter)</label>
+            <select id="charmScatter">
+              <option value="none">无外围点缀</option>
+              <option value="sparkles">软萌碎星与光点</option>
+              <option value="paws">粉嫩小爪印点缀</option>
+              <option value="stardust">星图手稿针点星尘 (Moonlit)</option>
+            </select>
+          </div>
+          <div class="control-item full" style="background:#FAF7F5;border:1px solid #EDE6E0;border-radius:11px;padding:8px 10px;">
+            <label style="margin-bottom:6px;color:var(--text);font-weight:600;">↔ 逐角挂件位置微调（横移 / 纵移，范围 −24 ~ +24px）</label>
+            <div id="slotOffsets" style="display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:11.5px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-group">
+        <h2 class="section-title">
+          <span>3. 边框开关、颜色与线条 (Border)</span>
+          <div class="mode-pill-group">
+            <button type="button" class="mode-pill active" id="pillBorderOn">有边框</button>
+            <button type="button" class="mode-pill" id="pillBorderOff">无边框 (纯底色+挂件)</button>
+          </div>
+        </h2>
+        <div class="control-grid">
+          <div class="control-item full">
+            <label><span id="lblBorderColorTitle">边框颜色（无边框时作为四角挂件描边色 · 点色块打开 iPhone 光谱滑点调色）</span></label>
+            <div class="color-row">
+              <input type="color" id="ctrlBorderCol1" value="#A89B9E" data-well-short="主色" data-well-title="边框 / 挂件主色" />
+              <input type="color" id="ctrlBorderCol2" value="#DFB8C4" data-well-short="渐变副色" data-well-title="边框 / 挂件渐变副色" />
+              <button type="button" class="btn" id="btnSyncSolidBorder" style="padding:5px 10px;font-size:11.5px;border-radius:999px;">设为纯单色</button>
+            </div>
+            <div class="swatch-bar" id="borderSwatches"></div>
+          </div>
+          <div class="control-item">
+            <label>线条连贯度</label>
+            <select id="ctrlContinuity">
+              <option value="solid">连贯闭合实线</option>
+              <option value="breathing">呼吸感顶底自然留白</option>
+              <option value="dotted">软萌珍珠圆点框线</option>
+              <option value="dashed">手账均匀短虚线</option>
+              <option value="ink-broken">星图不等长断墨线</option>
+            </select>
+          </div>
+          <div class="control-item">
+            <label>线条粗细 <span id="valWidth">2.2</span>pt</label>
+            <input type="range" id="ctrlWidth" min="0.7" max="4.0" step="0.1" value="2.2" />
+          </div>
+          <div class="control-item">
+            <label>手绘微抖感 <span id="valWobble">0.12</span></label>
+            <input type="range" id="ctrlWobble" min="0" max="0.6" step="0.02" value="0.12" />
+          </div>
+          <div class="control-item">
+            <div class="toggle-row" style="margin-top:10px;">
+              <input type="checkbox" id="ctrlBorderOn" checked style="display:none;" />
+              <label><input type="checkbox" id="ctrlDoubleLine" /> 双层内缝细线</label>
+              <label><input type="checkbox" id="ctrlMetallicSilver" /> ✨ 纯银金属高光</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-group">
+        <h2 class="section-title">4. 气泡底色、透明度与文字色 (Fill & Text)</h2>
+        <div class="control-grid">
+          <div class="control-item full">
+            <label><span>底色调色板（点色块打开光谱滑点与拉杆调色）</span></label>
+            <div class="color-row">
+              <input type="color" id="ctrlFillCol1" value="#FFF3F6" data-well-short="主底色" data-well-title="气泡主底色" />
+              <input type="color" id="ctrlFillCol2" value="#FFE3EC" data-well-short="副底色" data-well-title="腮红 / 渐变副底色" />
+            </div>
+            <div class="toggle-row" style="margin-top:4px;">
+              <label><input type="checkbox" id="ctrlFillOn" checked /> 启用底色</label>
+              <label><input type="checkbox" id="ctrlSoftShadow" checked /> 果冻微柔影 (无边框推荐)</label>
+            </div>
+            <div class="swatch-bar" id="fillSwatches"></div>
+          </div>
+          <div class="control-item">
+            <label>底色填充模式</label>
+            <select id="ctrlFillStyle">
+              <option value="blush">腮红柔光内晕染 (中心透亮)</option>
+              <option value="silver-sheen">月光纯银珠光斜反射</option>
+              <option value="solid">干净纯色</option>
+              <option value="linear">双色果冻斜渐变</option>
+              <option value="paper">星笺微纤维纸底</option>
+            </select>
+          </div>
+          <div class="control-item">
+            <label>底色透明度 <span id="valFillOp">94%</span></label>
+            <input type="range" id="ctrlFillOp" min="0" max="1" step="0.02" value="0.94" />
+          </div>
+          <div class="control-item full">
+            <label>正文文字颜色</label>
+            <div class="color-row">
+              <input type="color" id="ctrlTextCol" value="#6E5D63" data-well-short="文字色" data-well-title="正文文字颜色" />
+              <span style="font-size:12px;color:var(--muted);">可按深浅底色随时滑动微调对比度</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Live Phone Preview & Multi-Platform Code Exporter -->
+    <section class="preview-pane">
+      <div class="card">
+        <div class="toolbar" style="margin-bottom:14px;">
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span style="font-size:12.5px;color:var(--muted);">预览底色：</span>
+            <button class="btn" data-bg="bg-cream">暖米白</button>
+            <button class="btn" data-bg="bg-blush">柔雾粉</button>
+            <button class="btn" data-bg="bg-night">星图夜空</button>
+          </div>
+          <button class="btn" id="btnPeekBare">按住/点击对比：拆掉全部挂件看完整底框</button>
+        </div>
+
+        <div class="phone-stage bg-cream" id="phoneStage">
+          <div class="chat-stream" id="chatStream">
+            <div class="msg-row">
+              <div class="avatar">喵</div>
+              <div id="b1">大家好！</div>
+            </div>
+            <div class="msg-row sender">
+              <div id="b2">？</div>
+              <div class="avatar">我</div>
+            </div>
+            <div class="msg-row">
+              <div class="avatar">喵</div>
+              <div id="b3" contenteditable="true" spellcheck="false">可以直接点我改字试试看～
+不管是一行短句，还是写很多很多行的长段落，四角的小猫咪、吊坠星星和耳朵永远保持原比例不变形；去掉任何挂件时，底下的框也完完整整！</div>
+            </div>
+            <div class="msg-row sender">
+              <div id="b4">那今晚一起看星星✨</div>
+              <div class="avatar">我</div>
+            </div>
+          </div>
+
+          <div class="composer-bar">
+            <input type="text" id="liveInput" placeholder="输入任意测试文字，实时追加一条新气泡..." />
+            <button class="btn primary" id="btnSendMsg">发送测试</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+          <div>
+            <div style="font-size:14px;font-weight:650;color:var(--text);">📦 一键下载离线可编辑包 / 单件矢量 SVG（全端共用离线绘制）</div>
+            <div id="selectionStatus" style="font-size:12px;color:var(--muted);margin-top:2px;">包含独立 SVG、可改 recipe.json、离线 preview.html、后端 render.cjs 与 iOS/Android 离线皮肤。</div>
+          </div>
+          <button class="btn primary" id="exportSet">下载所选可编辑包 (.zip)</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:10px;border-top:1px dashed #ECE5DF;">
+          <span style="font-size:12px;color:var(--muted);">单件导出：</span>
+          <select id="singleSlot" style="width:auto;min-width:128px;font-size:12.5px;padding:5px 9px;">
+            <option value="bubble">裸气泡底框</option>
+          </select>
+          <button class="btn" id="saveSingle" style="font-size:12px;padding:6px 11px;">下载独立 SVG</button>
+          <button class="btn" id="singlePack" style="font-size:12px;padding:6px 11px;">下载单件可编辑包 (.zip)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar" style="margin-bottom:10px;">
+          <div class="export-tabs" style="margin-bottom:0;">
+            <button class="btn active-toggle" data-tab="tavern-css">酒馆 / 小手机 (自适应简化纯CSS)</button>
+            <button class="btn" data-tab="snapshot-css">固定尺寸同图纯CSS</button>
+            <button class="btn" data-tab="web">Web / PWA / 酒馆 (动态JS)</button>
+            <button class="btn" data-tab="json">通用 JSON 配方</button>
+            <button class="btn" data-tab="ios">iOS SwiftUI</button>
+            <button class="btn" data-tab="android">Android Compose</button>
+          </div>
+          <button class="btn primary" id="btnCopyCode">复制代码</button>
+        </div>
+        <pre class="code-box" id="codeOutput"></pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- iPhone-style Floating Spectrum + Pull-Slider Color Picker Popover -->
+  <div class="ios-picker-popover" id="iosColorPopover" role="dialog" aria-label="iPhone 风格取色器">
+    <div class="ios-picker-header">
+      <span class="ios-picker-title" id="iosPickerTitle">调色 · 主底色</span>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div class="mode-pill-group">
+          <button type="button" class="mode-pill active" id="iosModeSpectrum">光谱大盘</button>
+          <button type="button" class="mode-pill" id="iosModeSquare">深浅方盘</button>
+        </div>
+        <button type="button" class="ios-picker-close" id="iosPickerClose" title="关闭">✕</button>
+      </div>
+    </div>
+
+    <div class="ios-pad-wrap" id="iosPadWrap">
+      <canvas id="iosPadCanvas"></canvas>
+      <div class="ios-pad-thumb" id="iosPadThumb"></div>
+    </div>
+
+    <div class="ios-slider-group">
+      <div class="ios-slider-block">
+        <div class="ios-slider-label">
+          <span>明暗深浅（左右拖动拉杆调亮/调暗）</span>
+          <span id="iosValV">95%</span>
+        </div>
+        <div class="ios-track" id="iosTrackV">
+          <div class="ios-track-thumb" id="iosThumbV"></div>
+        </div>
+      </div>
+
+      <div class="ios-slider-block">
+        <div class="ios-slider-label">
+          <span>浓淡灰调（果冻浅透 / 莫兰迪 ↔ 鲜艳饱满）</span>
+          <span id="iosValS">12%</span>
+        </div>
+        <div class="ios-track" id="iosTrackS">
+          <div class="ios-track-thumb" id="iosThumbS"></div>
+        </div>
+      </div>
+
+      <div class="ios-slider-block">
+        <div class="ios-slider-label">
+          <span>色相冷暖微调</span>
+          <span id="iosValH">345°</span>
+        </div>
+        <div class="ios-track" id="iosTrackH">
+          <div class="ios-track-thumb" id="iosThumbH"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ios-picker-footer">
+      <div class="ios-compare-pill" title="左半边为修改前颜色（点击可还原）">
+        <div class="ios-compare-old" id="iosCompareOld"></div>
+        <div class="ios-compare-new" id="iosCompareNew"></div>
+      </div>
+      <div class="ios-hex-box">
+        <span>色号</span>
+        <input type="text" class="ios-hex-input" id="iosHexInput" maxlength="7" spellcheck="false" value="#FFF0F5" />
+      </div>
+      <button type="button" class="btn" id="iosEyeDropperBtn" style="display:none;padding:4px 8px;font-size:11.5px;">吸管</button>
+      <button type="button" class="btn primary" id="iosPickerDone" style="padding:4px 11px;font-size:12px;border-radius:999px;">完成</button>
+    </div>
+  </div>
+
+  <script src="./vendor/jszip.min.js"></script>
+  <script src="./portable/label-glyphs.js"></script>
+  <script src="./flex-bubbles.js?v=15"></script>
+  <script src="./portable/workshop-assets.js"></script>
+  <script src="./portable/export.js"></script>
+  <script>
+    (function () {
+      const { CHARMS, PRESETS, normalizeRecipe, mountBubble, generatePureCssForTavern, snapshotCSS } = window.FlexBubbles;
+      let syncSlotOffsets = () => {};
+
+      // Add a Bear & Ticket preset to the quick shelf too!
+      const allPresets = [
+        ...PRESETS,
+        {
+          version: 1,
+          id: "honey-bear-ticket",
+          name: "奶咖圆耳小熊",
+          pack: "mochi-kitty",
+          silhouette: { shape: "bear", cornerRadius: 16, curvature: 0.09, earSize: 15, innerEar: true, innerEarColor: "#F5DFC8", whiskers: false, tail: "none" },
+          fill: { enabled: true, style: "blush", color: "#FFF8F0", secondaryColor: "#F9E9D6", opacity: 0.95 },
+          border: { enabled: true, color: "#9C826E", secondaryColor: "#C8AD96", opacity: 0.95, width: 2.2, continuity: "breathing", doubleLine: false, wobble: 0.1 },
+          text: { color: "#5C493B", padding: { top: 13, bottom: 13, leading: 18, trailing: 18 } },
+          charms: { topLeft: "none", topRight: "paw-beans", bottomLeft: "twin-stars", bottomRight: "none", accentScatter: "sparkles" }
+        },
+        {
+          version: 1,
+          id: "vintage-ticket-note",
+          name: "手账内凹票根",
+          pack: "cloud-critters",
+          silhouette: { shape: "ticket", cornerRadius: 14, curvature: 0.0, earSize: 13, innerEar: false, innerEarColor: "#FADCE4", whiskers: false, tail: "none" },
+          fill: { enabled: true, style: "solid", color: "#FFFDF9", secondaryColor: "#F6EFE4", opacity: 0.94 },
+          border: { enabled: true, color: "#7C6F68", secondaryColor: "#B3A198", opacity: 0.92, width: 1.8, continuity: "dashed", doubleLine: false, wobble: 0.06 },
+          text: { color: "#4B423E", padding: { top: 13, bottom: 13, leading: 18, trailing: 18 } },
+          charms: { topLeft: "clover-blossom", topRight: "none", bottomLeft: "none", bottomRight: "kaomoji-puff", accentScatter: "none" }
+        }
+      ];
+
+      let currentRecipe = normalizeRecipe(allPresets[0]);
+      let savedCharmsBackup = null;
+      let peekBareMode = false;
+      let activeExportTab = "tavern-css";
+
+      // Populate grouped charm dropdowns
+      const charmSelectIds = ["charmTL", "charmTR", "charmBL", "charmBR"];
+      const packOrder = [
+        ["amusement-park", "🎡 梦幻游乐园套 (摩天轮/旋转木马/棉花糖/气球/爆米花/门票)"],
+        ["festival-joy", "🎄 节日限定萌物套 (圣诞树/姜饼/红包/月饼/幽灵/生日蛋糕)"],
+        ["sweet-bakery", "🍰 甜品与小蛋糕套 (草莓蛋糕/瑞士卷/甜甜圈/纸杯蛋糕/可颂/团子)"],
+        ["summer-matsuri", "🎐 夏夜祭典套 (风铃/刨冰/提灯/金鱼/波子汽水)"],
+        ["cosmic-dream", "🪐 宇宙甜梦套 (飞碟/土星/宇航员/火箭/流星)"],
+        ["forest-picnic", "🍄 森系野餐套 (蘑菇/橡果/四叶草/蜂蜜罐/刺猬)"],
+        ["retro-play", "🎮 像素糖果套 (手柄/磁带/扭蛋/黑胶/宠物蛋)"],
+        ["ocean-dream", "🐚 海洋梦境套 (水母/蓝鲸/漂流瓶/海星)"],
+        ["winter-cozy", "🧣 秋冬暖绒套 (热可可/手套/雪花/雪人)"],
+        ["stationery-magic", "🎀 手账与魔法套 (和纸胶带/纸飞机/魔法棒/药水)"],
+        ["fruit-garden", "🍑 水果与萌团套 (水蜜桃/樱桃/柠檬/小鸡/青蛙)"],
+        ["cozy-daily", "🌿 治愈日常小物 (雏菊/情书/相机/眼镜链)"],
+        ["mochi-animals", "🐾 通用麻薯萌宠 (狐狸/狮子/考拉/小猪/熊/兔)"],
+        ["custom-chars", "🏷️ 自定义可爱小字符 (中英通用)"],
+        ["mochi-kitty", "🐱 粉萌喵喵套"],
+        ["cloud-critters", "☁️ 软萌云朵套"],
+        ["moonlit-ink", "🌙 星图手稿套"]
+      ];
+      charmSelectIds.forEach((sid) => {
+        const sel = document.getElementById(sid);
+        const noneOpt = document.createElement("option");
+        noneOpt.value = "none";
+        noneOpt.textContent = "— 无装饰 (完整露出底框) —";
+        sel.appendChild(noneOpt);
+
+        packOrder.forEach(([pk, title]) => {
+          const items = Object.values(CHARMS).filter((ch) => ch.pack === pk);
+          if (!items.length) return;
+          const og = document.createElement("optgroup");
+          og.label = title;
+          items.forEach((ch) => {
+            const opt = document.createElement("option");
+            opt.value = ch.id;
+            opt.textContent = ch.label;
+            og.appendChild(opt);
+          });
+          sel.appendChild(og);
+        });
+      });
+
+      // Populate preset bar
+      const presetBar = document.getElementById("presetBar");
+      function renderPresetChips() {
+        presetBar.innerHTML = "";
+        allPresets.forEach((p) => {
+          const btn = document.createElement("button");
+          btn.className = "preset-chip" + (currentRecipe.id === p.id ? " active" : "");
+          btn.textContent = p.name;
+          btn.onclick = () => {
+            peekBareMode = false;
+            savedCharmsBackup = null;
+            document.getElementById("btnPeekBare").classList.remove("active-toggle");
+            currentRecipe = normalizeRecipe(p);
+            if (p.id === "moonlit-nocturne" || p.id === "velvet-night-borderless") setStageBg("bg-night");
+            else if (p.pack === "mochi-kitty" && p.id !== "choco-berry-kitty") setStageBg("bg-blush");
+            else setStageBg("bg-cream");
+            syncControlsFromRecipe();
+            refreshAll();
+            renderPresetChips();
+          };
+          presetBar.appendChild(btn);
+        });
+      }
+
+      function setStageBg(cls) {
+        const st = document.getElementById("phoneStage");
+        st.classList.remove("bg-cream", "bg-blush", "bg-night");
+        st.classList.add(cls);
+        document.querySelectorAll("[data-bg]").forEach((b) => {
+          b.classList.toggle("active-toggle", b.getAttribute("data-bg") === cls);
+        });
+      }
+
+      document.querySelectorAll("[data-bg]").forEach((b) => {
+        b.onclick = () => setStageBg(b.getAttribute("data-bg"));
+      });
+
+      function syncControlsFromRecipe() {
+        const r = currentRecipe;
+        document.getElementById("ctrlShape").value = r.silhouette.shape;
+        document.getElementById("ctrlTail").value = r.silhouette.tail || "none";
+        document.getElementById("ctrlRadius").value = r.silhouette.cornerRadius;
+        document.getElementById("valRadius").textContent = r.silhouette.cornerRadius;
+        document.getElementById("ctrlCurv").value = r.silhouette.curvature;
+        document.getElementById("valCurv").textContent = Number(r.silhouette.curvature).toFixed(2);
+        document.getElementById("ctrlEar").value = r.silhouette.earSize || 15;
+        document.getElementById("valEar").textContent = r.silhouette.earSize || 15;
+        document.getElementById("ctrlInnerEar").checked = !!r.silhouette.innerEar;
+        document.getElementById("ctrlInnerEarColor").value = r.silhouette.innerEarColor || "#FADCE4";
+        document.getElementById("ctrlWhiskers").checked = !!r.silhouette.whiskers;
+
+        document.getElementById("charmTL").value = r.charms.topLeft || "none";
+        document.getElementById("charmTR").value = r.charms.topRight || "none";
+        document.getElementById("charmBL").value = r.charms.bottomLeft || "none";
+        document.getElementById("charmBR").value = r.charms.bottomRight || "none";
+        document.getElementById("ctrlEyeStyle").value = r.charms.eyeStyle || "auto";
+        document.getElementById("eyeTL").value = r.charms.topLeftEye || "inherit";
+        document.getElementById("eyeTR").value = r.charms.topRightEye || "inherit";
+        document.getElementById("eyeBL").value = r.charms.bottomLeftEye || "inherit";
+        document.getElementById("eyeBR").value = r.charms.bottomRightEye || "inherit";
+        document.getElementById("ctrlCustomText").value = r.charms.customText || "甜甜~";
+        document.getElementById("ctrlCustomTextCol").value = r.charms.customTextColor || r.border.color || "#9E6448";
+        document.getElementById("ctrlCustomTextBgCol").value = r.charms.customTextBgColor || "#FFFDF9";
+        document.getElementById("charmScatter").value = r.charms.accentScatter || "none";
+
+        document.getElementById("ctrlContinuity").value = r.border.continuity;
+        document.getElementById("ctrlWidth").value = r.border.width;
+        document.getElementById("valWidth").textContent = Number(r.border.width).toFixed(1);
+        document.getElementById("ctrlBorderCol1").value = r.border.color;
+        document.getElementById("ctrlBorderCol2").value = r.border.secondaryColor || r.border.color;
+        document.getElementById("ctrlWobble").value = r.border.wobble || 0;
+        document.getElementById("valWobble").textContent = Number(r.border.wobble || 0).toFixed(2);
+        document.getElementById("ctrlBorderOn").checked = !!r.border.enabled;
+        document.getElementById("pillBorderOn").classList.toggle("active", !!r.border.enabled);
+        document.getElementById("pillBorderOff").classList.toggle("active", !r.border.enabled);
+        document.getElementById("ctrlDoubleLine").checked = !!r.border.doubleLine;
+        document.getElementById("ctrlMetallicSilver").checked = !!r.border.metallicSilver;
+
+        document.getElementById("ctrlFillStyle").value = r.fill.style;
+        document.getElementById("ctrlFillOp").value = r.fill.opacity;
+        document.getElementById("valFillOp").textContent = Math.round(r.fill.opacity * 100) + "%";
+        document.getElementById("ctrlFillCol1").value = r.fill.color;
+        document.getElementById("ctrlFillCol2").value = r.fill.secondaryColor || r.fill.color;
+        document.getElementById("ctrlFillOn").checked = !!r.fill.enabled;
+        document.getElementById("ctrlSoftShadow").checked = r.fill.softShadow !== false;
+        document.getElementById("ctrlTextCol").value = r.text.color;
+        syncIosColorWells();
+        syncSlotOffsets(r);
+      }
+
+      function readControlsIntoRecipe() {
+        const r = currentRecipe;
+        r.id = "custom-diy";
+        r.silhouette.shape = document.getElementById("ctrlShape").value;
+        r.silhouette.tail = document.getElementById("ctrlTail").value;
+        r.silhouette.cornerRadius = Number(document.getElementById("ctrlRadius").value);
+        r.silhouette.curvature = Number(document.getElementById("ctrlCurv").value);
+        r.silhouette.earSize = Number(document.getElementById("ctrlEar").value);
+        r.silhouette.innerEar = document.getElementById("ctrlInnerEar").checked;
+        r.silhouette.innerEarColor = document.getElementById("ctrlInnerEarColor").value;
+        r.silhouette.whiskers = document.getElementById("ctrlWhiskers").checked;
+
+        r.charms.topLeft = document.getElementById("charmTL").value;
+        r.charms.topRight = document.getElementById("charmTR").value;
+        r.charms.bottomLeft = document.getElementById("charmBL").value;
+        r.charms.bottomRight = document.getElementById("charmBR").value;
+        r.charms.eyeStyle = document.getElementById("ctrlEyeStyle").value;
+        r.charms.topLeftEye = document.getElementById("eyeTL").value;
+        r.charms.topRightEye = document.getElementById("eyeTR").value;
+        r.charms.bottomLeftEye = document.getElementById("eyeBL").value;
+        r.charms.bottomRightEye = document.getElementById("eyeBR").value;
+        r.charms.customText = document.getElementById("ctrlCustomText").value || "甜甜~";
+        r.charms.customTextColor = document.getElementById("ctrlCustomTextCol").value;
+        r.charms.customTextBgColor = document.getElementById("ctrlCustomTextBgCol").value;
+        r.charms.accentScatter = document.getElementById("charmScatter").value;
+
+        r.border.continuity = document.getElementById("ctrlContinuity").value;
+        r.border.width = Number(document.getElementById("ctrlWidth").value);
+        r.border.color = document.getElementById("ctrlBorderCol1").value;
+        r.border.secondaryColor = document.getElementById("ctrlBorderCol2").value;
+        r.border.wobble = Number(document.getElementById("ctrlWobble").value);
+        r.border.enabled = document.getElementById("ctrlBorderOn").checked;
+        r.border.doubleLine = document.getElementById("ctrlDoubleLine").checked;
+        r.border.metallicSilver = document.getElementById("ctrlMetallicSilver").checked;
+
+        r.fill.style = document.getElementById("ctrlFillStyle").value;
+        r.fill.opacity = Number(document.getElementById("ctrlFillOp").value);
+        r.fill.color = document.getElementById("ctrlFillCol1").value;
+        r.fill.secondaryColor = document.getElementById("ctrlFillCol2").value;
+        r.fill.enabled = document.getElementById("ctrlFillOn").checked;
+        r.fill.softShadow = document.getElementById("ctrlSoftShadow").checked;
+        r.text.color = document.getElementById("ctrlTextCol").value;
+
+        document.getElementById("valRadius").textContent = r.silhouette.cornerRadius;
+        document.getElementById("valCurv").textContent = r.silhouette.curvature.toFixed(2);
+        document.getElementById("valEar").textContent = r.silhouette.earSize;
+        document.getElementById("valWidth").textContent = r.border.width.toFixed(1);
+        document.getElementById("valWobble").textContent = r.border.wobble.toFixed(2);
+        document.getElementById("valFillOp").textContent = Math.round(r.fill.opacity * 100) + "%";
+      }
+
+      const bubbleTargets = [
+        { id: "b1", isSender: false },
+        { id: "b2", isSender: true },
+        { id: "b3", isSender: false },
+        { id: "b4", isSender: true }
+      ];
+
+      function refreshAll() {
+        const activeRecipe = JSON.parse(JSON.stringify(currentRecipe));
+        if (peekBareMode) {
+          activeRecipe.charms = { topLeft: "none", topRight: "none", bottomLeft: "none", bottomRight: "none", accentScatter: "none" };
+        }
+        bubbleTargets.forEach((t) => {
+          const el = document.getElementById(t.id);
+          if (el) mountBubble(el, activeRecipe, { isSender: t.isSender, mirrorForSender: true });
+        });
+        updateCodeBox(activeRecipe);
+      }
+
+      function updateCodeBox(r) {
+        const jsonStr = JSON.stringify(r, null, 2);
+        let code = jsonStr;
+        if (activeExportTab === "tavern-css") {
+          code = generatePureCssForTavern(r, ".mes_text, .chat-bubble");
+        } else if (activeExportTab === "snapshot-css") {
+          code = `/* FlexBubbles · 固定尺寸 100% 像素一致同图纯 CSS (220×64，含全部异形外框与逐角偏移) */\n` +
+            snapshotCSS(".mes_text.incoming", 220, 64, r, false) + "\n\n" +
+            snapshotCSS(".mes_text.outgoing", 220, 64, r, true);
+        } else if (activeExportTab === "web") {
+          code = `<!-- 通用 Web / iOS PWA 套壳 / 小手机 / 酒馆 SillyTavern 动态自适应挂载 -->
+<link rel="stylesheet" href="./flex-bubbles.css" />
+<!-- 离线开源圆体字形路径（如需铭牌挂件全平台统一圆体，务必在 flex-bubbles.js 之前加载） -->
+<script src="./portable/label-glyphs.js"><\/script>
+<script src="./flex-bubbles.js"><\/script>
+<script>
+  const recipe = ${jsonStr};
+  FlexBubbles.observeChatContainer(
+    document.body,
+    ".mes_text, .chat-bubble",
+    recipe,
+    (el) => el.closest(".is_user, .sender") !== null
+  );
+<\/script>`;
+        } else if (activeExportTab === "ios") {
+          code = `// iOS 原生 SwiftUI (Swift Package: FlexBubbles)
+import SwiftUI
+import FlexBubbles
+
+let recipeJSON = #"""
+${jsonStr}
+"""#
+
+struct ChatRowView: View {
+    let recipe = try! FlexBubbleRecipe.fromJSON(recipeJSON)
+
+    var body: some View {
+        Text("你好呀，气泡跟着字长，边角小装饰永远不变形！")
+            .flexBubble(recipe, isSender: false, mirrorForSender: true)
+    }
+}`;
+        } else if (activeExportTab === "android") {
+          code = `// Android 原生 Jetpack Compose (com.flexbubbles)
+import com.flexbubbles.FlexBubble
+import com.flexbubbles.FlexBubbleRecipe
+
+val recipe = FlexBubbleRecipe.fromJson("""
+${jsonStr}
+""".trimIndent())
+
+FlexBubble(
+    recipe = recipe,
+    isSender = false,
+    mirrorForSender = true
+) {
+    Text("你好呀，iOS 和安卓吃同一份 JSON 配方完全同源渲染！")
+}`;
+        }
+        document.getElementById("codeOutput").textContent = code;
+      }
+
+      // Bind all form inputs
+      document.querySelectorAll("select, input").forEach((inp) => {
+        if (inp.id === "liveInput" || inp.id === "iosHexInput") return;
+        inp.addEventListener("input", () => {
+          peekBareMode = false;
+          document.getElementById("btnPeekBare").classList.remove("active-toggle");
+          readControlsIntoRecipe();
+          document.getElementById("pillBorderOn").classList.toggle("active", !!currentRecipe.border.enabled);
+          document.getElementById("pillBorderOff").classList.toggle("active", !currentRecipe.border.enabled);
+          renderPresetChips();
+          refreshAll();
+        });
+      });
+
+      document.getElementById("btnClearCharms").onclick = () => {
+        ["charmTL", "charmTR", "charmBL", "charmBR", "charmScatter"].forEach((id) => {
+          document.getElementById(id).value = "none";
+        });
+        readControlsIntoRecipe();
+        refreshAll();
+      };
+
+      document.getElementById("btnPeekBare").onclick = (e) => {
+        peekBareMode = !peekBareMode;
+        e.currentTarget.classList.toggle("active-toggle", peekBareMode);
+        e.currentTarget.textContent = peekBareMode
+          ? "已隐藏全部挂件（看！底框双耳与四角完整闭合）· 再点恢复挂件"
+          : "点击对比：拆掉全部挂件看完整底框";
+        refreshAll();
+      };
+
+      document.getElementById("btnSendMsg").onclick = () => {
+        const inp = document.getElementById("liveInput");
+        const txt = inp.value.trim();
+        if (!txt) return;
+        const stream = document.getElementById("chatStream");
+        const newId = "b_dyn_" + Date.now();
+        const isSender = bubbleTargets.length % 2 === 1;
+        const row = document.createElement("div");
+        row.className = "msg-row" + (isSender ? " sender" : "");
+        row.innerHTML = isSender
+          ? `<div id="${newId}"></div><div class="avatar">我</div>`
+          : `<div class="avatar">喵</div><div id="${newId}"></div>`;
+        stream.appendChild(row);
+        document.getElementById(newId).textContent = txt;
+        bubbleTargets.push({ id: newId, isSender });
+        inp.value = "";
+        refreshAll();
+      };
+
+      document.querySelectorAll("[data-tab]").forEach((btn) => {
+        btn.onclick = () => {
+          document.querySelectorAll("[data-tab]").forEach((b) => b.classList.remove("active-toggle"));
+          btn.classList.add("active-toggle");
+          activeExportTab = btn.getAttribute("data-tab");
+          refreshAll();
+        };
+      });
+
+      document.getElementById("btnCopyCode").onclick = async (e) => {
+        const btn = e.currentTarget;
+        const old = btn.textContent;
+        const pre = document.getElementById("codeOutput");
+        try {
+          if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+            throw new Error("Clipboard API unavailable");
+          }
+          await navigator.clipboard.writeText(pre.textContent);
+          btn.textContent = "已复制 ✓";
+          setTimeout(() => (btn.textContent = old), 1400);
+        } catch (_) {
+          const range = document.createRange();
+          range.selectNodeContents(pre);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          btn.textContent = "已选中，请 ⌘C / Ctrl+C 手动复制";
+          setTimeout(() => (btn.textContent = old), 2600);
+        }
+      };
+
+      // Quick color swatch palettes for effortless 1-click border & fill recoloring!
+      const BORDER_PALETTES = [
+        { name: "粉棕柔雾", c1: "#A89B9E", c2: "#DFB8C4" },
+        { name: "甜樱莓粉", c1: "#D9829B", c2: "#F2B6C8" },
+        { name: "烤奶可可", c1: "#8C6D58", c2: "#C2A38B" },
+        { name: "晴空雾蓝", c1: "#7B9EC2", c2: "#B6D2ED" },
+        { name: "香芋紫雾", c1: "#8E80B8", c2: "#BFB4E6" },
+        { name: "森系抹茶", c1: "#73946B", c2: "#A5C49D" },
+        { name: "古钟流金", c1: "#695E53", c2: "#B08D5B" },
+        { name: "手稿淡墨", c1: "#474F4A", c2: "#8C704D" },
+        { name: "夜航银墨", c1: "#D1D6D9", c2: "#CCB087" },
+        { name: "黑巧酷黑", c1: "#362E32", c2: "#705E66" }
+      ];
+      const FILL_PALETTES = [
+        { name: "蜜桃腮红", c1: "#FFF3F6", c2: "#FFDCE6", text: "#6E5D63" },
+        { name: "草莓果冻", c1: "#FFE8EF", c2: "#FFC9DA", text: "#6E4452" },
+        { name: "杏仁奶酥", c1: "#FFF9F0", c2: "#F7E7D2", text: "#5C493B" },
+        { name: "海盐冰蓝", c1: "#EDF8FF", c2: "#D4EEFC", text: "#35566B" },
+        { name: "香芋奶冻", c1: "#F4EFFF", c2: "#E3D6FC", text: "#4C3D70" },
+        { name: "抹茶奶盖", c1: "#F5FBF2", c2: "#E1F2D8", text: "#3D5638" },
+        { name: "暖米星笺", c1: "#F4F1EA", c2: "#EAE2D3", text: "#3D4440" },
+        { name: "纯净云白", c1: "#FFFFFF", c2: "#F7F8FA", text: "#3A3839" },
+        { name: "黑巧夜莓", c1: "#2C2428", c2: "#3B2F35", text: "#FCEBF0" },
+        { name: "墨蓝夜航", c1: "#111826", c2: "#1B263B", text: "#EAE3CE" }
+      ];
+
+      const bSwatchBox = document.getElementById("borderSwatches");
+      BORDER_PALETTES.forEach((p) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "swatch-dot";
+        dot.title = p.name;
+        dot.style.background = `linear-gradient(135deg, ${p.c1} 45%, ${p.c2} 100%)`;
+        dot.onclick = () => {
+          document.getElementById("ctrlBorderCol1").value = p.c1;
+          document.getElementById("ctrlBorderCol2").value = p.c2;
+          syncIosColorWells();
+          readControlsIntoRecipe();
+          renderPresetChips();
+          refreshAll();
+        };
+        bSwatchBox.appendChild(dot);
+      });
+
+      const fSwatchBox = document.getElementById("fillSwatches");
+      FILL_PALETTES.forEach((p) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "swatch-dot";
+        dot.title = p.name;
+        dot.style.background = `linear-gradient(135deg, ${p.c1} 45%, ${p.c2} 100%)`;
+        dot.onclick = () => {
+          document.getElementById("ctrlFillCol1").value = p.c1;
+          document.getElementById("ctrlFillCol2").value = p.c2;
+          document.getElementById("ctrlTextCol").value = p.text;
+          document.getElementById("ctrlFillOn").checked = true;
+          syncIosColorWells();
+          readControlsIntoRecipe();
+          renderPresetChips();
+          refreshAll();
+        };
+        fSwatchBox.appendChild(dot);
+      });
+
+      document.getElementById("btnSyncSolidBorder").onclick = () => {
+        document.getElementById("ctrlBorderCol2").value = document.getElementById("ctrlBorderCol1").value;
+        syncIosColorWells();
+        readControlsIntoRecipe();
+        renderPresetChips();
+        refreshAll();
+      };
+
+      function setBorderEnabledUI(on) {
+        document.getElementById("ctrlBorderOn").checked = on;
+        document.getElementById("pillBorderOn").classList.toggle("active", on);
+        document.getElementById("pillBorderOff").classList.toggle("active", !on);
+        if (!on) {
+          // Ensure fill is enabled so borderless bubble has a soft body!
+          document.getElementById("ctrlFillOn").checked = true;
+          document.getElementById("ctrlSoftShadow").checked = true;
+        }
+        readControlsIntoRecipe();
+        refreshAll();
+      }
+      document.getElementById("pillBorderOn").onclick = () => setBorderEnabledUI(true);
+      document.getElementById("pillBorderOff").onclick = () => setBorderEnabledUI(false);
+
+      // =========================================================================
+      // iPhone-style 2D Spectrum Sheet + Live Pull-Sliders Color Picker System
+      // =========================================================================
+      const colorWellRegistry = [];
+      const popover = document.getElementById("iosColorPopover");
+      const padWrap = document.getElementById("iosPadWrap");
+      const padCanvas = document.getElementById("iosPadCanvas");
+      const padThumb = document.getElementById("iosPadThumb");
+      const trackV = document.getElementById("iosTrackV");
+      const thumbV = document.getElementById("iosThumbV");
+      const trackS = document.getElementById("iosTrackS");
+      const thumbS = document.getElementById("iosThumbS");
+      const trackH = document.getElementById("iosTrackH");
+      const thumbH = document.getElementById("iosThumbH");
+      const hexInput = document.getElementById("iosHexInput");
+      const compareOld = document.getElementById("iosCompareOld");
+      const compareNew = document.getElementById("iosCompareNew");
+      const modeBtnSpectrum = document.getElementById("iosModeSpectrum");
+      const modeBtnSquare = document.getElementById("iosModeSquare");
+
+      const pickerState = {
+        activeEntry: null,
+        mode: "spectrum", // "spectrum" (iOS full-rainbow 2D pad) | "square" (SV 2D square)
+        h: 340,           // 0..360
+        s: 0.12,          // 0..1
+        v: 0.98,          // 0..1
+        initialHex: "#FFF0F5"
+      };
+
+      function clamp01(n) { return Math.max(0, Math.min(1, n)); }
+
+      function hexToRgbObj(hex) {
+        const clean = String(hex || "").trim().replace(/^#/, "");
+        if (!/^[0-9a-fA-F]{6}$/.test(clean)) return { r: 255, g: 240, b: 245 };
+        const num = parseInt(clean, 16);
+        return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+      }
+
+      function rgbToHexStr(r, g, b) {
+        const to2 = (v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0");
+        return ("#" + to2(r) + to2(g) + to2(b)).toUpperCase();
+      }
+
+      function hsvToRgbObj(h, s, v) {
+        const hh = ((h % 360) + 360) % 360;
+        const c = v * s;
+        const x = c * (1 - Math.abs(((hh / 60) % 2) - 1));
+        const m = v - c;
+        let r1 = 0, g1 = 0, b1 = 0;
+        if (hh < 60)       { r1 = c; g1 = x; b1 = 0; }
+        else if (hh < 120) { r1 = x; g1 = c; b1 = 0; }
+        else if (hh < 180) { r1 = 0; g1 = c; b1 = x; }
+        else if (hh < 240) { r1 = 0; g1 = x; b1 = c; }
+        else if (hh < 300) { r1 = x; g1 = 0; b1 = c; }
+        else               { r1 = c; g1 = 0; b1 = x; }
+        return { r: (r1 + m) * 255, g: (g1 + m) * 255, b: (b1 + m) * 255 };
+      }
+
+      function hsvToHex(h, s, v) {
+        const { r, g, b } = hsvToRgbObj(h, s, v);
+        return rgbToHexStr(r, g, b);
+      }
+
+      function hexToHsv(hex, fallbackHue) {
+        const { r, g, b } = hexToRgbObj(hex);
+        const rf = r / 255, gf = g / 255, bf = b / 255;
+        const max = Math.max(rf, gf, bf), min = Math.min(rf, gf, bf);
+        const d = max - min;
+        let h = typeof fallbackHue === "number" ? fallbackHue : 340;
+        if (d > 1e-5) {
+          if (max === rf) h = 60 * (((gf - bf) / d) % 6);
+          else if (max === gf) h = 60 * ((bf - rf) / d + 2);
+          else h = 60 * ((rf - gf) / d + 4);
+          if (h < 0) h += 360;
+        }
+        const s = max === 0 ? 0 : d / max;
+        const v = max;
+        return { h, s, v };
+      }
+
+      // Upgrade all 6 custom color positions into tactile iOS Color Well pills!
+      document.querySelectorAll('input[type="color"]').forEach((inp) => {
+        inp.type = "hidden";
+        const shortLabel = inp.getAttribute("data-well-short") || "颜色";
+        const fullTitle = inp.getAttribute("data-well-title") || shortLabel;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ios-color-well";
+        btn.id = inp.id + "_well";
+        btn.innerHTML = `<span class="ios-well-dot"></span><span class="ios-well-title">${shortLabel}</span><span class="ios-well-hex"></span>`;
+        inp.parentNode.insertBefore(btn, inp.nextSibling);
+
+        const entry = {
+          input: inp,
+          well: btn,
+          dot: btn.querySelector(".ios-well-dot"),
+          hexSpan: btn.querySelector(".ios-well-hex"),
+          title: fullTitle
+        };
+        colorWellRegistry.push(entry);
+
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (pickerState.activeEntry === entry && popover.classList.contains("open")) {
+            closeIosPicker();
+          } else {
+            openIosPickerFor(entry);
+          }
+        });
+      });
+
+      function syncIosColorWells() {
+        colorWellRegistry.forEach((entry) => {
+          const val = (entry.input.value || "#FFFFFF").toUpperCase();
+          entry.dot.style.background = val;
+          entry.hexSpan.textContent = val;
+        });
+        if (pickerState.activeEntry && popover.classList.contains("open")) {
+          const curVal = (pickerState.activeEntry.input.value || "#FFFFFF").toUpperCase();
+          const currentPickerHex = hsvToHex(pickerState.h, pickerState.s, pickerState.v);
+          if (curVal !== currentPickerHex) {
+            const hsv = hexToHsv(curVal, pickerState.h);
+            pickerState.h = hsv.h;
+            pickerState.s = hsv.s;
+            pickerState.v = hsv.v;
+            renderIosPickerUI();
+          }
+        }
+      }
+
+      function positionPopoverNear(anchorEl) {
+        const rect = anchorEl.getBoundingClientRect();
+        const popW = 334;
+        const popH = popover.offsetHeight || 392;
+        const margin = 12;
+
+        // Prefer placing immediately to the right of the left inspector or below the clicked well
+        let left = rect.left;
+        let top = rect.bottom + 8;
+
+        if (top + popH > window.innerHeight - margin) {
+          // If below overflows bottom viewport, open either above or beside the pill
+          if (rect.right + 12 + popW <= window.innerWidth - margin) {
+            left = rect.right + 12;
+            top = Math.max(margin, Math.min(rect.top - 24, window.innerHeight - popH - margin));
+          } else {
+            top = Math.max(margin, rect.top - popH - 8);
+          }
+        }
+        if (left + popW > window.innerWidth - margin) {
+          left = window.innerWidth - popW - margin;
+        }
+        left = Math.max(margin, left);
+        top = Math.max(margin, top);
+
+        popover.style.left = left + "px";
+        popover.style.top = top + "px";
+      }
+
+      function openIosPickerFor(entry) {
+        colorWellRegistry.forEach((en) => en.well.classList.toggle("active-well", en === entry));
+        pickerState.activeEntry = entry;
+        const startHex = (entry.input.value || "#FFF0F5").toUpperCase();
+        pickerState.initialHex = startHex;
+        const hsv = hexToHsv(startHex, pickerState.h);
+        pickerState.h = hsv.h;
+        pickerState.s = hsv.s;
+        pickerState.v = hsv.v;
+
+        document.getElementById("iosPickerTitle").textContent = "调色 · " + entry.title;
+        compareOld.style.background = startHex;
+        popover.classList.add("open");
+        renderIosPickerUI();
+        positionPopoverNear(entry.well);
+      }
+
+      function closeIosPicker() {
+        popover.classList.remove("open");
+        colorWellRegistry.forEach((en) => en.well.classList.remove("active-well"));
+        pickerState.activeEntry = null;
+      }
+
+      function drawPadCanvas() {
+        const dpr = window.devicePixelRatio || 1;
+        const w = padWrap.clientWidth || 276;
+        const h = padWrap.clientHeight || 168;
+        if (padCanvas.width !== Math.round(w * dpr) || padCanvas.height !== Math.round(h * dpr)) {
+          padCanvas.width = Math.round(w * dpr);
+          padCanvas.height = Math.round(h * dpr);
+        }
+        const ctx = padCanvas.getContext("2d");
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        if (pickerState.mode === "spectrum") {
+          // iPhone Spectrum Sheet: X = Hue (0..360), Y = Saturation (100% vivid top -> 0% soft pastel/white bottom)
+          // Visual brightness stays readable (>= 40%) even for deep night colors while thumb & sliders show exact V
+          const vVis = 0.40 + 0.60 * pickerState.v;
+          const rainbow = ctx.createLinearGradient(0, 0, w, 0);
+          for (let deg = 0; deg <= 360; deg += 30) {
+            rainbow.addColorStop(deg / 360, hsvToHex(deg, 1, vVis));
+          }
+          ctx.fillStyle = rainbow;
+          ctx.fillRect(0, 0, w, h);
+
+          const grayByte = Math.round(vVis * 255);
+          const desat = ctx.createLinearGradient(0, 0, 0, h);
+          desat.addColorStop(0, `rgba(${grayByte}, ${grayByte}, ${grayByte}, 0)`);
+          desat.addColorStop(1, `rgba(${grayByte}, ${grayByte}, ${grayByte}, 1)`);
+          ctx.fillStyle = desat;
+          ctx.fillRect(0, 0, w, h);
+        } else {
+          // Classic SV Square: X = Saturation (0..1), Y = Brightness (1 top -> 0 bottom)
+          ctx.fillStyle = hsvToHex(pickerState.h, 1, 1);
+          ctx.fillRect(0, 0, w, h);
+
+          const whiteGrad = ctx.createLinearGradient(0, 0, w, 0);
+          whiteGrad.addColorStop(0, "rgba(255,255,255,1)");
+          whiteGrad.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = whiteGrad;
+          ctx.fillRect(0, 0, w, h);
+
+          const blackGrad = ctx.createLinearGradient(0, 0, 0, h);
+          blackGrad.addColorStop(0, "rgba(0,0,0,0)");
+          blackGrad.addColorStop(1, "rgba(0,0,0,1)");
+          ctx.fillStyle = blackGrad;
+          ctx.fillRect(0, 0, w, h);
+        }
+        ctx.restore();
+      }
+
+      function renderIosPickerUI(skipHexFocusOverwrite) {
+        drawPadCanvas();
+        const hex = hsvToHex(pickerState.h, pickerState.s, pickerState.v);
+
+        // Position 2D floating circular dot
+        let px, py;
+        if (pickerState.mode === "spectrum") {
+          px = (pickerState.h / 360) * 100;
+          py = (1 - pickerState.s) * 100;
+        } else {
+          px = pickerState.s * 100;
+          py = (1 - pickerState.v) * 100;
+        }
+        padThumb.style.left = px + "%";
+        padThumb.style.top = py + "%";
+        padThumb.style.background = hex;
+
+        // Update 3 live-gradient pull-sliders (明暗 V, 浓淡 S, 色相 H)
+        const vLow = hsvToHex(pickerState.h, pickerState.s, 0.06);
+        const vMid = hsvToHex(pickerState.h, pickerState.s, 0.55);
+        const vHigh = hsvToHex(pickerState.h, pickerState.s, 1.0);
+        trackV.style.background = `linear-gradient(90deg, ${vLow} 0%, ${vMid} 55%, ${vHigh} 100%)`;
+        thumbV.style.left = (pickerState.v * 100) + "%";
+        thumbV.style.background = hex;
+        document.getElementById("iosValV").textContent = Math.round(pickerState.v * 100) + "%";
+
+        const sLow = hsvToHex(pickerState.h, 0.0, pickerState.v);
+        const sHigh = hsvToHex(pickerState.h, 1.0, pickerState.v);
+        trackS.style.background = `linear-gradient(90deg, ${sLow} 0%, ${sHigh} 100%)`;
+        thumbS.style.left = (pickerState.s * 100) + "%";
+        thumbS.style.background = hex;
+        document.getElementById("iosValS").textContent = Math.round(pickerState.s * 100) + "%";
+
+        trackH.style.background = "linear-gradient(90deg, #FF3B30 0%, #FFCC00 17%, #34C759 33%, #32ADE6 50%, #007AFF 67%, #AF52DE 83%, #FF2D55 100%)";
+        thumbH.style.left = ((pickerState.h / 360) * 100) + "%";
+        thumbH.style.background = hsvToHex(pickerState.h, 0.85, 0.95);
+        document.getElementById("iosValH").textContent = Math.round(pickerState.h) + "°";
+
+        compareNew.style.background = hex;
+        if (!skipHexFocusOverwrite || document.activeElement !== hexInput) {
+          hexInput.value = hex;
+        }
+
+        modeBtnSpectrum.classList.toggle("active", pickerState.mode === "spectrum");
+        modeBtnSquare.classList.toggle("active", pickerState.mode === "square");
+      }
+
+      function commitPickerColorToActiveWell(skipHexFocusOverwrite) {
+        renderIosPickerUI(skipHexFocusOverwrite);
+        const entry = pickerState.activeEntry;
+        if (!entry) return;
+        const hex = hsvToHex(pickerState.h, pickerState.s, pickerState.v);
+        entry.input.value = hex;
+        entry.dot.style.background = hex;
+        entry.hexSpan.textContent = hex;
+        entry.input.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+
+      // Reusable pointer-capture drag helper for 2D pad & 1D pull-sliders
+      function bindPointerDrag(el, onMoveFraction) {
+        let dragging = false;
+        function updateFromEvent(ev) {
+          const r = el.getBoundingClientRect();
+          const fx = clamp01((ev.clientX - r.left) / Math.max(1, r.width));
+          const fy = clamp01((ev.clientY - r.top) / Math.max(1, r.height));
+          onMoveFraction(fx, fy);
+        }
+        el.addEventListener("pointerdown", (ev) => {
+          ev.preventDefault();
+          dragging = true;
+          el.classList.add("dragging");
+          if (el.setPointerCapture) el.setPointerCapture(ev.pointerId);
+          updateFromEvent(ev);
+        });
+        el.addEventListener("pointermove", (ev) => {
+          if (!dragging) return;
+          updateFromEvent(ev);
+        });
+        const stop = (ev) => {
+          if (!dragging) return;
+          dragging = false;
+          el.classList.remove("dragging");
+          if (el.releasePointerCapture && el.hasPointerCapture && el.hasPointerCapture(ev.pointerId)) {
+            el.releasePointerCapture(ev.pointerId);
+          }
+        };
+        el.addEventListener("pointerup", stop);
+        el.addEventListener("pointercancel", stop);
+      }
+
+      // 2D Big Color Sheet drag
+      bindPointerDrag(padWrap, (fx, fy) => {
+        if (pickerState.mode === "spectrum") {
+          pickerState.h = fx * 360;
+          pickerState.s = 1 - fy;
+        } else {
+          pickerState.s = fx;
+          pickerState.v = 1 - fy;
+        }
+        commitPickerColorToActiveWell();
+      });
+
+      // Pull-Slider 1: 明暗深浅 (Brightness / Value)
+      bindPointerDrag(trackV, (fx) => {
+        pickerState.v = Math.max(0.04, fx);
+        commitPickerColorToActiveWell();
+      });
+
+      // Pull-Slider 2: 浓淡灰调 (Saturation)
+      bindPointerDrag(trackS, (fx) => {
+        pickerState.s = fx;
+        commitPickerColorToActiveWell();
+      });
+
+      // Pull-Slider 3: 色相微调 (Hue)
+      bindPointerDrag(trackH, (fx) => {
+        pickerState.h = fx * 360;
+        commitPickerColorToActiveWell();
+      });
+
+      modeBtnSpectrum.onclick = () => {
+        pickerState.mode = "spectrum";
+        renderIosPickerUI();
+      };
+      modeBtnSquare.onclick = () => {
+        pickerState.mode = "square";
+        renderIosPickerUI();
+      };
+
+      compareOld.onclick = () => {
+        const hsv = hexToHsv(pickerState.initialHex, pickerState.h);
+        pickerState.h = hsv.h;
+        pickerState.s = hsv.s;
+        pickerState.v = hsv.v;
+        commitPickerColorToActiveWell();
+      };
+
+      hexInput.addEventListener("input", () => {
+        let v = hexInput.value.trim();
+        if (!v.startsWith("#")) v = "#" + v;
+        if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+          const hsv = hexToHsv(v, pickerState.h);
+          pickerState.h = hsv.h;
+          pickerState.s = hsv.s;
+          pickerState.v = hsv.v;
+          commitPickerColorToActiveWell(true);
+        }
+      });
+
+      if (window.EyeDropper) {
+        const eyeBtn = document.getElementById("iosEyeDropperBtn");
+        eyeBtn.style.display = "inline-flex";
+        eyeBtn.onclick = async () => {
+          try {
+            const res = await new window.EyeDropper().open();
+            if (res && res.sRGBHex) {
+              const hsv = hexToHsv(res.sRGBHex, pickerState.h);
+              pickerState.h = hsv.h;
+              pickerState.s = hsv.s;
+              pickerState.v = hsv.v;
+              commitPickerColorToActiveWell();
+            }
+          } catch (_) {}
+        };
+      }
+
+      document.getElementById("iosPickerClose").onclick = closeIosPicker;
+      document.getElementById("iosPickerDone").onclick = closeIosPicker;
+
+      document.addEventListener("pointerdown", (ev) => {
+        if (!popover.classList.contains("open")) return;
+        if (popover.contains(ev.target)) return;
+        if (ev.target.closest && ev.target.closest(".ios-color-well")) return;
+        closeIosPicker();
+      });
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape" && popover.classList.contains("open")) closeIosPicker();
+      });
+
+      if (window.FlexExport && typeof window.FlexExport.attach === "function") {
+        syncSlotOffsets = window.FlexExport.attach(
+          () => currentRecipe,
+          refreshAll,
+          () => {
+            const snap = JSON.parse(JSON.stringify(currentRecipe));
+            if (peekBareMode) {
+              snap.charms = { topLeft: "none", topRight: "none", bottomLeft: "none", bottomRight: "none", accentScatter: "none" };
+            }
+            return snap;
+          }
+        );
+      }
+      renderPresetChips();
+      syncControlsFromRecipe();
+      setStageBg("bg-blush");
+      refreshAll();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FlexBubbleRecipe",
+  "description": "Cross-platform parametric vector chat bubble recipe shared across Web, iOS (SwiftUI), and Android (Jetpack Compose).",
+  "type": "object",
+  "required": ["version", "silhouette", "fill", "border", "text", "charms"],
+  "properties": {
+    "version": { "type": "integer", "const": 1 },
+    "id": { "type": "string" },
+    "name": { "type": "string" },
+    "pack": {
+      "type": "string",
+      "enum": [
+        "mochi-kitty",
+        "cloud-critters",
+        "moonlit-ink",
+        "sweet-bakery",
+        "cozy-daily",
+        "mochi-animals",
+        "custom-chars",
+        "ocean-dream",
+        "winter-cozy",
+        "stationery-magic",
+        "fruit-garden",
+        "summer-matsuri",
+        "cosmic-dream",
+        "forest-picnic",
+        "retro-play",
+        "festival-joy",
+        "amusement-park",
+        "custom"
+      ]
+    },
+    "silhouette": {
+      "type": "object",
+      "required": ["shape", "cornerRadius", "curvature"],
+      "properties": {
+        "shape": {
+          "type": "string",
+          "enum": ["rounded", "cat", "bunny", "bear", "fox", "koala", "piggy", "lion", "scallop", "stamp", "chick", "devil-cute", "crown", "ribbon", "cat-paw", "loaf-cat", "loaf-corgi", "cloud", "ticket", "manuscript"],
+          "description": "Base bubble contour silhouette. Always forms a complete frame when charms are removed."
+        },
+        "cornerRadius": { "type": "number", "minimum": 2, "maximum": 32 },
+        "curvature": {
+          "type": "number",
+          "minimum": -0.18,
+          "maximum": 0.28,
+          "description": "0 = straight edges, >0 = soft outward convex curve, <0 = inward ticket curve."
+        },
+        "earSize": { "type": "number", "minimum": 8, "maximum": 24, "default": 14 },
+        "innerEar": { "type": "boolean", "default": true },
+        "innerEarColor": { "type": "string", "default": "#FADADD" },
+        "whiskers": { "type": "boolean", "default": false },
+        "tail": { "type": "string", "enum": ["none", "corner", "soft"], "default": "none" }
+      }
+    },
+    "fill": {
+      "type": "object",
+      "required": ["enabled", "style", "color", "opacity"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "style": { "type": "string", "enum": ["solid", "blush", "linear", "silver-sheen", "paper"] },
+        "color": { "type": "string" },
+        "secondaryColor": { "type": "string" },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "softShadow": {
+          "type": "boolean",
+          "default": false,
+          "description": "Adds a soft jelly/marshmallow drop shadow under the fill layer, ideal for borderless bubbles with background fill and corner charms."
+        }
+      }
+    },
+    "border": {
+      "type": "object",
+      "required": ["enabled", "color", "width", "continuity"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "color": { "type": "string" },
+        "secondaryColor": { "type": "string", "description": "Optional gradient stroke end color (e.g. brown-to-pink soft stroke)." },
+        "metallicSilver": { "type": "boolean", "default": false },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1, "default": 1 },
+        "width": { "type": "number", "minimum": 0.5, "maximum": 4.5 },
+        "continuity": {
+          "type": "string",
+          "enum": ["solid", "breathing", "dotted", "dashed", "ink-broken"],
+          "description": "solid: continuous closed loop; breathing: soft top/bottom fade gaps while keeping ears/corners intact; dashed: even hand-stitch dashes; ink-broken: Moonlit variable-length manuscript broken ink."
+        },
+        "doubleLine": { "type": "boolean", "default": false },
+        "wobble": { "type": "number", "minimum": 0, "maximum": 1, "default": 0 }
+      }
+    },
+    "text": {
+      "type": "object",
+      "properties": {
+        "color": { "type": "string", "default": "#5C4F54" },
+        "padding": {
+          "type": "object",
+          "properties": {
+            "top": { "type": "number", "default": 12 },
+            "bottom": { "type": "number", "default": 12 },
+            "leading": { "type": "number", "default": 16 },
+            "trailing": { "type": "number", "default": 16 }
+          }
+        }
+      }
+    },
+    "charms": {
+      "type": "object",
+      "description": "Independent vector corner/edge charms. Adding a charm over an ear automatically masks/occludes that ear cleanly; removing the charm restores the complete ear/corner.",
+      "properties": {
+        "topLeft": { "type": "string", "default": "none" },
+        "topRight": { "type": "string", "default": "none" },
+        "bottomLeft": { "type": "string", "default": "none" },
+        "bottomRight": { "type": "string", "default": "none" },
+        "eyeStyle": { "type": "string", "enum": ["auto", "dots", "wink-left", "wink-right", "wink-both", "blank"], "default": "auto" },
+        "topLeftEye": { "type": "string", "enum": ["inherit", "auto", "dots", "wink-left", "wink-right", "wink-both", "blank"], "default": "inherit" },
+        "topRightEye": { "type": "string", "enum": ["inherit", "auto", "dots", "wink-left", "wink-right", "wink-both", "blank"], "default": "inherit" },
+        "bottomLeftEye": { "type": "string", "enum": ["inherit", "auto", "dots", "wink-left", "wink-right", "wink-both", "blank"], "default": "inherit" },
+        "bottomRightEye": { "type": "string", "enum": ["inherit", "auto", "dots", "wink-left", "wink-right", "wink-both", "blank"], "default": "inherit" },
+        "customText": { "type": "string", "maxLength": 8, "default": "甜甜~" },
+        "customTextColor": { "type": "string" },
+        "customTextBgColor": { "type": "string" },
+        "offsets": {
+          "type": "object",
+          "description": "Per-corner pixel offsets (logical px, -24..+24). Horizontally mirrored automatically when mirrorForSender is true.",
+          "properties": {
+            "topLeft": { "type": "object", "properties": { "x": { "type": "number", "minimum": -24, "maximum": 24 }, "y": { "type": "number", "minimum": -24, "maximum": 24 } } },
+            "topRight": { "type": "object", "properties": { "x": { "type": "number", "minimum": -24, "maximum": 24 }, "y": { "type": "number", "minimum": -24, "maximum": 24 } } },
+            "bottomLeft": { "type": "object", "properties": { "x": { "type": "number", "minimum": -24, "maximum": 24 }, "y": { "type": "number", "minimum": -24, "maximum": 24 } } },
+            "bottomRight": { "type": "object", "properties": { "x": { "type": "number", "minimum": -24, "maximum": 24 }, "y": { "type": "number", "minimum": -24, "maximum": 24 } } }
+          }
+        },
+        "accentScatter": { "type": "string", "enum": ["none", "sparkles", "stardust", "paws"], "default": "none" }
+      }
+    }
+  }
+}
