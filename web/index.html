@@ -16,6 +16,10 @@
       --accent-soft: #FDF1F5;
     }
     * { box-sizing: border-box; }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
@@ -105,6 +109,26 @@
     }
     @media (max-width: 920px) {
       .workspace { grid-template-columns: 1fr; }
+      .preview-pane { position: static; order: -1; }
+    }
+    @media (max-width: 640px) {
+      header { padding: 14px 14px 12px; gap: 8px; }
+      .brand h1 { font-size: 17px; }
+      .brand p { font-size: 12px; }
+      .preset-bar { padding: 10px 14px; gap: 8px; -webkit-overflow-scrolling: touch; }
+      .preset-chip { padding: 6px 12px; font-size: 12.5px; }
+      .workspace { padding: 12px 12px 36px; gap: 14px; }
+      .card { padding: 14px 13px; border-radius: 15px; }
+      .section-title { flex-wrap: wrap; gap: 8px; font-size: 13.5px; }
+      .control-grid { grid-template-columns: 1fr; gap: 10px; }
+      #slotOffsets { grid-template-columns: 1fr !important; }
+      .phone-stage { padding: 16px 10px; min-height: 360px; border-radius: 20px; }
+      .avatar { width: 28px; height: 28px; font-size: 12px; }
+      .fb-bubble-host { max-width: calc(100% - 46px) !important; }
+      .btn { white-space: normal; text-align: center; line-height: 1.35; }
+      .export-tabs { gap: 6px; }
+      .export-tabs .btn { font-size: 11.5px; padding: 6px 9px; }
+      .composer-bar input { min-width: 0; }
     }
 
     .offset-row {
@@ -170,6 +194,7 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+      min-width: 0;
     }
     .control-item.full {
       grid-column: 1 / -1;
@@ -289,7 +314,8 @@
     .ios-picker-popover {
       position: fixed;
       z-index: 9999;
-      width: 334px;
+      width: min(334px, calc(100vw - 20px));
+      max-width: calc(100vw - 20px);
       max-height: calc(100vh - 20px);
       overflow-y: auto;
       padding: 14px 16px 15px;
